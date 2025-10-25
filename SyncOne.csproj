@@ -31,38 +31,38 @@
 
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net8.0-android|AnyCPU'">
     <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningStorePass>Qwerty1234!</AndroidSigningStorePass>
     <AndroidSigningKeyAlias>synckey</AndroidSigningKeyAlias>
-    <AndroidSigningKeyPass>Qwerty1234!</AndroidSigningKeyPass>
+    <AndroidSigningStorePass>$(AndroidSigningStorePass)</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>$(AndroidSigningKeyPass)</AndroidSigningKeyPass>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net8.0-android|AnyCPU'">
     <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningStorePass>Qwerty1234!</AndroidSigningStorePass>
     <AndroidSigningKeyAlias>synckey</AndroidSigningKeyAlias>
-    <AndroidSigningKeyPass>Qwerty1234!</AndroidSigningKeyPass>
     <DebugSymbols>True</DebugSymbols>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidSigningStorePass>$(AndroidSigningStorePass)</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>$(AndroidSigningKeyPass)</AndroidSigningKeyPass>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net8.0-android34.0|AnyCPU'">
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <DebugSymbols>True</DebugSymbols>
     <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningStorePass>Qwerty1234!</AndroidSigningStorePass>
     <AndroidSigningKeyAlias>synckey</AndroidSigningKeyAlias>
-    <AndroidSigningKeyPass>Qwerty1234!</AndroidSigningKeyPass>
     <RunAOTCompilation>False</RunAOTCompilation>
     <PublishTrimmed>False</PublishTrimmed>
     <ApplicationId>com.agrione.syncone</ApplicationId>
+    <AndroidSigningStorePass>$(AndroidSigningStorePass)</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>$(AndroidSigningKeyPass)</AndroidSigningKeyPass>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net8.0-android34.0|AnyCPU'">
     <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningStorePass>Qwerty1234!</AndroidSigningStorePass>
     <AndroidSigningKeyAlias>synckey</AndroidSigningKeyAlias>
-    <AndroidSigningKeyPass>Qwerty1234!</AndroidSigningKeyPass>
     <ApplicationId>com.agrione.syncone</ApplicationId>
+    <AndroidSigningStorePass>$(AndroidSigningStorePass)</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>$(AndroidSigningKeyPass)</AndroidSigningKeyPass>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net8.0-maccatalyst|AnyCPU'">
@@ -132,5 +132,24 @@
       <Generator>MSBuild:Compile</Generator>
     </MauiXaml>
   </ItemGroup>
+
+  <PropertyGroup>
+    <KeystorePropsFile>Platforms/Android/local.properties</KeystorePropsFile>
+  </PropertyGroup>
+  <Target Name="ReadKeystoreProperties" BeforeTargets="PrepareForBuild" Condition="Exists($(KeystorePropsFile))">
+    <ReadLinesFromFile File="$(KeystorePropsFile)">
+      <Output TaskParameter="Lines" ItemName="KeystorePropLines" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <KeystoreProps Include="@(KeystorePropLines)">
+        <Key>$([System.Text.RegularExpressions.Regex]::Match(%(KeystorePropLines.Identity), '^(.*)=').Groups[1].Value)</Key>
+        <Value>$([System.Text.RegularExpressions.Regex]::Match(%(KeystorePropLines.Identity), '=(.*)$').Groups[1].Value)</Value>
+      </KeystoreProps>
+    </ItemGroup>
+    <PropertyGroup>
+      <AndroidSigningStorePass>@(KeystoreProps->WithMetadataValue('Key', 'key.store.password')->'%(Value)')</AndroidSigningStorePass>
+      <AndroidSigningKeyPass>@(KeystoreProps->WithMetadataValue('Key', 'key.alias.password')->'%(Value)')</AndroidSigningKeyPass>
+    </PropertyGroup>
+  </Target>
 
 </Project>
